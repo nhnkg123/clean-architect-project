@@ -1,0 +1,9 @@
+# .NET
+/bin/
+**/bin/
+/obj/
+**/obj/
+*.user
+*.suo
+*.log
+.vs/
