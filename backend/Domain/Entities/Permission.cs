@@ -1,0 +1,7 @@
+public class Permission
+{
+    public Guid id { get; set; }
+    public string name { get; set; } = "";
+    public string description { get; set; } = "";
+    public List<RolePermission> rolePermissions { get; set; } = new();
+}
