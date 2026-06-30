@@ -1,30 +1,51 @@
+using Application.DTOs.Permissions;
+using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+namespace Api.Controllers;
+
 [ApiController]
-[Route("api/[controller]")]
-// [Authorize(Roles = "Admin")]
+[Route("api/permissions")]
+[Authorize(Roles = "Admin")]
 public class PermissionsController : ControllerBase
 {
-    private readonly IPermissionRepository _permRepo;
+    private readonly PermissionService _permissionService;
 
-    public PermissionsController(IPermissionRepository permRepo)
+    public PermissionsController(PermissionService permissionService)
     {
-        _permRepo = permRepo;
+        _permissionService = permissionService;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var perms = await _permRepo.GetAllAsync();
-        return Ok(perms);
+        var permissions = await _permissionService.GetAllAsync();
+        return Ok(permissions);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(Guid id)
+    {
+        var permission = await _permissionService.GetByIdAsync(id);
+        if (permission == null)
+        {
+            return NotFound(new { message = "permission_not_found" });
+        }
+        return Ok(permission);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] Permission permission)
+    public async Task<IActionResult> Create([FromBody] CreatePermissionRequest request)
     {
-        permission.id = Guid.NewGuid();
-        await _permRepo.AddAsync(permission);
-        return Ok(permission);
+        try
+        {
+            var permission = await _permissionService.CreateAsync(request);
+            return Ok(permission);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 }

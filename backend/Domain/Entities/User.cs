@@ -1,8 +1,11 @@
-public class User
+using Domain.Common;
+namespace Domain.Entities;
+
+public class User : BaseEntity
 {
-    public Guid id { get; set; }
-    public string username { get; set; } = "";
-    public string email { get; set; } = "";
-    public string passwordHash { get; set; } = "";
-    public List<UserRole> userRoles { get; set; } = new();
+    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+    public bool IsActive { get; set; } = true;
+
 }

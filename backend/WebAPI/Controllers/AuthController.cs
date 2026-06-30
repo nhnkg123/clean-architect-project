@@ -1,36 +1,57 @@
+using Application.DTOs.Auth;
+using Application.Services;
 using Microsoft.AspNetCore.Mvc;
 
-public class RegisterRequest { public string username { get; set; } = ""; public string email { get; set; } = ""; public string password { get; set; } = ""; }
-public class LoginRequest { public string username { get; set; } = ""; public string password { get; set; } = ""; }
+namespace Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly AuthService _auth;
-    private readonly IUserRepository _userRepo;
+    private readonly AuthService _authService;
 
-    public AuthController(AuthService auth, IUserRepository userRepo)
+    public AuthController(AuthService authService)
     {
-        _auth = auth;
-        _userRepo = userRepo;
+        _authService = authService;
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register([FromBody] RegisterRequest req)
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
-        var exists = await _userRepo.GetByUsernameAsync(req.username);
-        if (exists != null) return Conflict(new { message = "username_taken" });
+        try
+        {
+            var user = await _authService.RegisterAsync(
+                request.Username,
+                request.Email,
+                request.Password
+            );
 
-        var user = await _auth.RegisterAsync(req.username, req.email, req.password);
-        return Ok(new { id = user.id, username = user.username, email = user.email });
+            return Ok(new
+            {
+                id = user.Id,
+                username = user.Username,
+                email = user.Email
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest req)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        var token = await _auth.AuthenticateAsync(req.username, req.password);
-        if (token == null) return Unauthorized();
-        return Ok(new { token });
+        var token = await _authService.AuthenticateAsync(request.Username, request.Password);
+
+        if (token == null)
+        {
+            return Unauthorized(new { message = "invalid_username_or_password" });
+        }
+
+        return Ok(new LoginResponse
+        {
+            Token = token
+        });
     }
 }

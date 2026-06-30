@@ -1,7 +1,9 @@
-public class UserRole
+using Domain.Common;
+
+namespace Domain.Entities;
+
+public class UserRole : BaseEntity
 {
-    public Guid userId { get; set; }
-    public User user { get; set; } = null!;
-    public Guid roleId { get; set; }
-    public Role role { get; set; } = null!;
+    public Guid UserId { get; set; }
+    public Guid RoleId { get; set; }
 }

@@ -1,8 +1,12 @@
-public class Role
+
+using Domain.Common;
+
+namespace Domain.Entities;
+
+public class Role : BaseEntity
 {
-    public Guid id { get; set; }
-    public string name { get; set; } = "";
-    public string description { get; set; } = "";
-    public List<UserRole> userRoles { get; set; } = new();
-    public List<RolePermission> rolePermissions { get; set; } = new();
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public bool IsActive { get; set; } = true;
 }
+

@@ -22,3 +22,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+MySQL_Query/creat_table_grbc_29062026.sql

@@ -1,47 +1,55 @@
+using Application.Interfaces;
+using Domain.Entities;
+using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+
+namespace Infrastructure.Repositories;
 
 public class UserRepository : IUserRepository
 {
     private readonly AppDbContext _db;
-
     public UserRepository(AppDbContext db)
     {
         _db = db;
     }
-
     public async Task<List<User>> GetAllAsync()
-        => await _db.users
-            .Include(u => u.userRoles)
-                .ThenInclude(ur => ur.role)
+    {
+        return await _db.Users
+            .AsNoTracking()
             .ToListAsync();
-
+    }
     public async Task<User?> GetByIdAsync(Guid id)
-        => await _db.users
-            .Include(u => u.userRoles)
-                .ThenInclude(ur => ur.role)
-            .FirstOrDefaultAsync(u => u.id == id);
-
+    {
+        return await _db.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id);
+    }
     public async Task<User?> GetByUsernameAsync(string username)
-        => await _db.users
-            .Include(u => u.userRoles)
-                .ThenInclude(ur => ur.role)
-            .FirstOrDefaultAsync(u => u.username == username);
-
+    {
+        return await _db.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Username == username);
+    }
+    public async Task<User?> GetByEmailAsync(string email)
+    {
+        return await _db.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Email == email);
+    }
     public async Task AddAsync(User user)
     {
-        _db.users.Add(user);
+        _db.Users.Add(user);
         await _db.SaveChangesAsync();
     }
-
     public async Task UpdateAsync(User user)
     {
-        _db.users.Update(user);
+        user.UpdatedAtUtc = DateTime.UtcNow;
+        _db.Users.Update(user);
         await _db.SaveChangesAsync();
     }
-
     public async Task DeleteAsync(User user)
     {
-        _db.users.Remove(user);
+        _db.Users.Remove(user);
         await _db.SaveChangesAsync();
     }
 }

@@ -1,9 +1,13 @@
+using Application.DTOs.Roles;
+using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+namespace Api.Controllers;
+
 [ApiController]
-[Route("api/[controller]")]
-// [Authorize(Roles = "Admin")]
+[Route("api/roles")]
+[Authorize(Roles = "Admin")]
 public class RolesController : ControllerBase
 {
     private readonly RoleService _roleService;
@@ -20,17 +24,51 @@ public class RolesController : ControllerBase
         return Ok(roles);
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Create([FromBody] Role role)
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(Guid id)
     {
-        await _roleService.CreateAsync(role);
+        var role = await _roleService.GetByIdAsync(id);
+        if (role == null)
+        {
+            return NotFound(new { message = "role_not_found" });
+        }
         return Ok(role);
     }
 
-    [HttpPost("{roleId}/permissions/{permissionId}")]
-    public async Task<IActionResult> AssignPermission(Guid roleId, Guid permissionId)
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateRoleRequest request)
     {
-        await _roleService.AssignPermissionAsync(roleId, permissionId);
-        return Ok();
+        try
+        {
+            var role = await _roleService.CreateAsync(request);
+            return Ok(role);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
+    [HttpPost("{roleId}/permissions")]
+    public async Task<IActionResult> AssignPermission(
+        Guid roleId,
+        [FromBody] AssignPermissionRequest request)
+    {
+        try
+        {
+            await _roleService.AssignPermissionAsync(roleId, request.PermissionId);
+            return Ok(new { message = "permission_assigned" });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpDelete("{roleId}/permissions/{permissionId}")]
+    public async Task<IActionResult> RemovePermission(Guid roleId, Guid permissionId)
+    {
+        await _roleService.RemovePermissionAsync(roleId, permissionId);
+        return Ok(new { message = "permission_removed" });
     }
 }

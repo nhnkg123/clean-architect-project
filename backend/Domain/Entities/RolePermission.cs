@@ -1,7 +1,9 @@
-public class RolePermission
+using Domain.Common;
+
+namespace Domain.Entities;
+
+public class RolePermission : BaseEntity
 {
-    public Guid roleId { get; set; }
-    public Role role { get; set; } = null!;
-    public Guid permissionId { get; set; }
-    public Permission permission { get; set; } = null!;
+    public Guid RoleId { get; set; }
+    public Guid PermissionId { get; set; }
 }
