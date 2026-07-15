@@ -46,6 +46,16 @@ var jwtAudience = builder.Configuration["Jwt:Audience"];
 
 builder.Services.AddJwtBearerToken();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 // builder.Services.AddAuthorization(options =>
 // {
 //     options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
@@ -63,7 +73,7 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
-// app.UseCors("react");
+app.UseCors("ReactPolicy");
 
 app.MapControllers();
 

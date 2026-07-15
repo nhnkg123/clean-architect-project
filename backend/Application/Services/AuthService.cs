@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Application.DTOs.Auth;
 using Application.Interfaces;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -56,7 +57,7 @@ public class AuthService
         return user;
     }
 
-    public async Task<string?> AuthenticateAsync(string username, string password)
+    public async Task<LoginResponse?> AuthenticateAsync(string username, string password)
     {
         var user = await _userRepo.GetByUsernameAsync(username);
         if (user == null)
@@ -69,8 +70,13 @@ public class AuthService
         {
             return null;
         }
+        var token = await GenerateJwtTokenAsync(user);
 
-        return await GenerateJwtTokenAsync(user);
+        return new LoginResponse
+        {
+            Token = token,
+            User = user
+        };
     }
 
     private async Task<string> GenerateJwtTokenAsync(User user)

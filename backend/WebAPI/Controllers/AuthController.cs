@@ -1,4 +1,5 @@
 using Application.DTOs.Auth;
+using Application.Interfaces;
 using Application.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,10 +10,12 @@ namespace Api.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
+    private readonly IUserRepository _userRepository;
 
-    public AuthController(AuthService authService)
+    public AuthController(AuthService authService, IUserRepository userRepository)
     {
         _authService = authService;
+        _userRepository = userRepository;
     }
 
     [HttpPost("register")]
@@ -42,16 +45,13 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        var token = await _authService.AuthenticateAsync(request.Username, request.Password);
+        var response = await _authService.AuthenticateAsync(request.Username, request.Password);
 
-        if (token == null)
+        if (response == null)
         {
             return Unauthorized(new { message = "invalid_username_or_password" });
         }
 
-        return Ok(new LoginResponse
-        {
-            Token = token
-        });
+        return Ok(response);
     }
 }
