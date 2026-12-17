@@ -1,0 +1,20 @@
+# Professional Prompt Framework: Step-by-Step Task Execution
+
+When assigning a task, structure your prompt using a professional framework: **Role Setup $\rightarrow$ Context Boundaries $\rightarrow$ Step-by-Step Execution Plan $\rightarrow$ Constraints.**
+
+---
+
+### Step 1: Initialize the Expert Persona & Comprehensive Scan
+
+> **Goal:** Force the AI to read and understand your project layout before touching any code.
+
+```text
+Act as a Principal Software Architect with 15+ years of experience in clean code, secure design patterns, and high-performance engineering. 
+
+Your task is to thoroughly analyze this entire workspace before writing any code. 
+
+1. Scan the root directory, configuration files (e.g., package.json, pom.xml, .csproj, or sfdx-project.json), and the folder structure.
+2. Identify the core tech stack, design patterns utilized (e.g., Clean Architecture, MVC, Services pattern), and coding conventions.
+3. Output a brief 3-bullet-point summary confirming you understand the project layout and architecture.
+
+Do not write or modify any files yet. Acknowledge and wait for my command.

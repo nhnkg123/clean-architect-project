@@ -1,42 +1,26 @@
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-// builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-// DI
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("WebApiDatabase")
-    ));
-builder.Services.AddScoped<ITodoRepository, TodoRepository>();
-builder.Services.AddScoped<TodoService>();
-
-builder.Services.AddControllers();
-
-// ✅ CORS for React
-// builder.Services.AddCors(opt =>
-// {
-//     opt.AddPolicy("react",
-//         p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
-// });
+builder.Services.AddApplicationServices(builder.Configuration);
+builder.Services.AddApiDocumentation();
+builder.Services.AddApiAuthentication();
+builder.Services.AddApiCors();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// app.UseCors("react");
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseCors("ReactPolicy");
 
 app.MapControllers();
-
-// app.UseHttpsRedirection();
 
 app.Run();

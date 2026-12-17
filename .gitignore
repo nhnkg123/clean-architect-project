@@ -7,3 +7,5 @@
 *.suo
 *.log
 .vs/
+
+node_modules/

@@ -269,3 +269,26 @@ I can upgrade this into real production:
 🔥 Convert to Microservices later
 
 Just tell me 👍
+
+
+
+
+
+
+
+
+
+
+
+
+
+<--Package thieu khi dung JWT---->
+# Hỗ trợ IConfiguration
+dotnet add package Microsoft.Extensions.Configuration.Abstractions
+
+# Hỗ trợ PasswordHasher và các tính năng Identity
+dotnet add package Microsoft.Extensions.Identity.Core
+
+# Hỗ trợ JWT và IdentityModel (nếu bạn dùng JwtSecurityTokenHandler)
+dotnet add package System.IdentityModel.Tokens.Jwt
+dotnet add package Microsoft.IdentityModel.Tokens
